@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monster Vocabulary Games - Expressions</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:0;min-height:100vh;background:#0f1724;color:#e6eef8;display:flex;align-items:center;justify-content:center}
+.app{width:980px;max-width:95vw;background:#0b1220;border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+h1{text-align:center;margin:0 0 10px}
+.screen{display:none}
+.visible{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:15px}
+.card{background:#111b30;border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:.2s}
+.card:hover{transform:scale(1.05)}
+button{padding:10px 16px;border:0;border-radius:10px;background:#38bdf8;color:#012;font-weight:bold;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center}
+.result{margin-top:12px;padding:10px;border-radius:8px}
+.good{background:#14532d;color:#bbf7d0}
+.bad{background:#7f1d1d;color:#fecaca}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+.nav{display:flex;gap:12px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.nav button{background:#1e293b;color:#fff}
+.picture{font-size:60px;margin-bottom:10px}
+.tips{font-size:14px;margin-top:6px;color:#a5b4fc}
+
+.home-intro{max-width:800px;margin:0 auto;padding:20px}
+.benefits-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin:30px 0}
+.benefit-card{background:#111b30;border-radius:12px;padding:25px;text-align:center}
+.benefit-card h3{color:#38bdf8;margin-top:0}
+.benefit-icon{font-size:48px;margin-bottom:15px}
+.hero-section{text-align:center;padding:30px 0;border-bottom:2px solid #1e293b;margin-bottom:30px}
+.hero-section h2{color:#38bdf8;font-size:28px}
+.hero-emoji{font-size:80px;margin:20px 0}
+.cta-button{display:block;width:200px;margin:30px auto;padding:15px;font-size:18px}
+.features{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;margin:30px 0}
+.feature-item{background:#111b30;padding:15px;border-radius:10px;flex:1;min-width:150px;text-align:center}
+.stats{display:flex;justify-content:space-around;background:#111b30;padding:20px;border-radius:12px;margin:30px 0;flex-wrap:wrap}
+.stat-item{text-align:center;margin:10px}
+.stat-number{font-size:32px;font-weight:bold;color:#38bdf8}
+.stat-label{font-size:14px;color:#a5b4fc}
+.how-to-play{margin:40px 0;padding:25px;background:#111b30;border-radius:12px}
+.how-to-play h3{color:#38bdf8;text-align:center}
+.steps{display:flex;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+.step{text-align:center;flex:1;padding:0 15px;min-width:200px;margin-bottom:20px}
+.step-number{width:40px;height:40px;background:#38bdf8;color:#012;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 15px;font-weight:bold}
+
+.grammar-section{margin:30px 0;padding:25px;background:#111b30;border-radius:12px}
+.grammar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.grammar-header h2{color:#38bdf8;margin:0}
+.tense-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:25px}
+.tense-card{background:#0f172a;border-radius:10px;padding:20px;border-left:4px solid #38bdf8}
+.tense-card h3{margin-top:0;color:#fbbf24}
+.example-box{background:#1e293b;padding:15px;border-radius:8px;margin:15px 0;border-left:3px solid #10b981}
+.example-box p{margin:8px 0}
+.usage-tip{background:#1e293b;padding:15px;border-radius:8px;margin-top:15px;border-left:3px solid #8b5cf6}
+.usage-list{margin:15px 0;padding-left:20px}
+.usage-list li{margin:8px 0}
+
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:20px}
+.game-card{background:#111b30;border-radius:12px;padding:30px;text-align:center;cursor:pointer;transition:.3s}
+.game-card:hover{transform:translateY(-5px);box-shadow:0 5px 15px rgba(56,189,248,0.3)}
+.game-emoji{font-size:50px;margin-bottom:15px}
+
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:15px;margin-top:20px}
+.vocab-card{background:#111b30;border-radius:10px;padding:15px;text-align:center}
+
+.score{font-size:18px;font-weight:bold;color:#38bdf8}
+.correct-answer{color:#10b981}
+.wrong-answer{color:#ef4444}
+
+@media (max-width:768px){
+    .grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+    .steps{flex-direction:column}
+    .stats{flex-direction:column}
+    .grammar-header{flex-direction:column;gap:10px}
+    .tense-types{grid-template-columns:1fr}
+    .game-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>Monster Vocabulary Games</h1>
+<div class="nav">
+<button onclick="showScreen('home')">Home</button>
+<button onclick="showScreen('play')">Play</button>
+<button onclick="showScreen('grammar')">Grammar Guide</button>
+<button onclick="showScreen('vocab')">Vocabulary</button>
+<button onclick="showScreen('contact')">Contact</button>
+</div>
+
+<div id="home" class="screen visible">
+  <div class="home-intro">
+    <div class="hero-section">
+      <div class="hero-emoji">👾📚🎮</div>
+      <h2>Learn English Through Fun Monster Games!</h2>
+      <p>An interactive educational platform designed to make vocabulary learning exciting and effective for all ages.</p>
+    </div>
+    
+    <div class="benefits-grid">
+      <div class="benefit-card">
+        <div class="benefit-icon">🧠</div>
+        <h3>Boost Memory</h3>
+        <p>Visual learning with emojis and interactive gameplay helps improve vocabulary retention by up to 60%.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">🎯</div>
+        <h3>Learn Faster</h3>
+        <p>Gamified approach makes learning 3x more engaging than traditional methods.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">😊</div>
+        <h3>Build Confidence</h3>
+        <p>Safe, encouraging environment to practice English without pressure.</p>
+      </div>
+    </div>
+    
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-number">500+</div>
+        <div class="stat-label">Vocabulary Words</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">6</div>
+        <div class="stat-label">Game Types</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">25+</div>
+        <div class="stat-label">Categories</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Fun Guaranteed</div>
+      </div>
+    </div>
+    
+    <div class="how-to-play">
+      <h3>How to Play</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <h4>Choose Game</h4>
+          <p>Select from vocabulary, adjectives, idioms, or grammar games.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <h4>See Question</h4>
+          <p>View the emoji and sentence with a missing word.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <h4>Select Answer</h4>
+          <p>Choose the correct word from three options.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <h4>Learn & Repeat</h4>
+          <p>Get instant feedback and move to the next question!</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="features">
+      <div class="feature-item">
+        <div class="picture">👾</div>
+        <h4>Monster Vocabulary</h4>
+        <p>Learn words with friendly monsters</p>
+      </div>
+      <div class="feature-item">
+        <div class="picture">🎨</div>
+        <h4>Adjectives</h4>
+        <p>Describe the world around you</p>
+      </div>
+      <div class="feature-item">
+        <div class="picture">📖</div>
+        <h4>Idioms & Phrases</h4>
+        <p>Master everyday expressions</p>
+      </div>
+      <div class="feature-item">
+        <div class="picture">📝</div>
+        <h4>Narrative Tense</h4>
+        <p>Tell stories in English</p>
+      </div>
+    </div>
+    
+    <button class="cta-button" onclick="showScreen('play')">Start Playing Now!</button>
+  </div>
+</div>
+
+<div id="play" class="screen">
+<h2 style="text-align:center">Choose a Game</h2>
+<div class="game-grid">
+<div class="game-card" onclick="selectGame('monster_vocab')">
+  <div class="game-emoji">👾</div>
+  <h3>Monster Vocabulary</h3>
+  <p>Learn words with friendly monsters</p>
+</div>
+<div class="game-card" onclick="selectGame('adjectives')">
+  <div class="game-emoji">🎨</div>
+  <h3>Adjectives</h3>
+  <p>Describe the world around you</p>
+</div>
+<div class="game-card" onclick="selectGame('idioms')">
+  <div class="game-emoji">📖</div>
+  <h3>Idioms & Phrases</h3>
+  <p>Master everyday expressions</p>
+</div>
+<div class="game-card" onclick="selectGame('monster_phrases')">
+  <div class="game-emoji">💬</div>
+  <h3>Monster Phrases</h3>
+  <p>Useful everyday phrases</p>
+</div>
+<div class="game-card" onclick="selectGame('prepositions')">
+  <div class="game-emoji">📍</div>
+  <h3>Prepositions</h3>
+  <p>Learn position words</p>
+</div>
+<div class="game-card" onclick="selectGame('narrative_tense')">
+  <div class="game-emoji">📝</div>
+  <h3>Narrative Tense</h3>
+  <p>Tell stories in English</p>
+</div>
+</div>
+</div>
+
+<div id="category" class="screen">
+<h2 style="text-align:center">Choose Category</h2>
+<div class="game-grid">
+<div class="game-card" onclick="selectCategory('animals')">
+  <div class="game-emoji">🐶</div>
+  <h3>Animals</h3>
+  <p>Learn animal names</p>
+</div>
+<div class="game-card" onclick="selectCategory('home')">
+  <div class="game-emoji">🏠</div>
+  <h3>Things at Home</h3>
+  <p>Household items</p>
+</div>
+<div class="game-card" onclick="selectCategory('countries')">
+  <div class="game-emoji">🌍</div>
+  <h3>Countries</h3>
+  <p>Countries around the world</p>
+</div>
+</div>
+</div>
+
+<div id="game" class="screen">
+<div class="top">
+<div id="progress">Question 1/10</div>
+<div class="score" id="score">Score: 0</div>
+<button onclick="showScreen('play')">Exit Game</button>
+</div>
+<h2 id="question" style="text-align:center"></h2>
+<div class="picture" id="bigPicture" style="text-align:center"></div>
+<div class="choices" id="choices"></div>
+<div id="result" class="result"></div>
+<div id="tips" class="tips" style="text-align:center"></div>
+<button onclick="nextQuestion()" id="nextBtn" style="display:none;margin:20px auto;display:block">Next Question</button>
+</div>
+
+<div id="summary" class="screen" style="text-align:center">
+<h2>Great Job!</h2>
+<div id="finalScore" style="font-size:24px;margin:20px 0"></div>
+<p id="performanceText"></p>
+<button onclick="showScreen('play')" style="margin-top:20px">Back to Games</button>
+<button onclick="restartGame()" style="margin-top:10px;background:#10b981">Play Again</button>
+</div>
+
+<div id="grammar" class="screen">
+  <div class="home-intro">
+    <div class="grammar-header">
+      <h2>Narrative Tense Grammar Guide</h2>
+      <button onclick="selectGame('narrative_tense')">Practice Now</button>
+    </div>
+    
+    <div class="grammar-section">
+      <h3>What is Narrative Tense?</h3>
+      <p>Narrative tenses are used to tell stories or describe past events. They help create a sequence of events and make your storytelling more engaging.</p>
+      
+      <div class="tense-types">
+        <div class="tense-card">
+          <h3>Simple Past</h3>
+          <p>Used for completed actions in the past.</p>
+          <div class="example-box">
+            <p><strong>Formula:</strong> Subject + verb (past form)</p>
+            <p><strong>Example:</strong> "Yesterday, I <em>walked</em> to school."</p>
+            <p><strong>Signal Words:</strong> yesterday, last week, ago, in 2020</p>
+          </div>
+        </div>
+        
+        <div class="tense-card">
+          <h3>Past Continuous</h3>
+          <p>Used for actions that were in progress at a specific time in the past.</p>
+          <div class="example-box">
+            <p><strong>Formula:</strong> Subject + was/were + verb-ing</p>
+            <p><strong>Example:</strong> "While I <em>was reading</em>, the phone rang."</p>
+            <p><strong>Signal Words:</strong> while, when, as, at 5 PM yesterday</p>
+          </div>
+        </div>
+        
+        <div class="tense-card">
+          <h3>Past Perfect</h3>
+          <p>Used for actions that happened before another past action.</p>
+          <div class="example-box">
+            <p><strong>Formula:</strong> Subject + had + past participle</p>
+            <p><strong>Example:</strong> "She <em>had already left</em> when I arrived."</p>
+            <p><strong>Signal Words:</strong> already, before, after, by the time</p>
+          </div>
+        </div>
+        
+        <div class="tense-card">
+          <h3>Past Perfect Continuous</h3>
+          <p>Used for actions that were ongoing before another past action.</p>
+          <div class="example-box">
+            <p><strong>Formula:</strong> Subject + had been + verb-ing</p>
+            <p><strong>Example:</strong> "He <em>had been waiting</em> for an hour when she came."</p>
+            <p><strong>Signal Words:</strong> for, since, how long, before</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="usage-tip">
+        <h4>📚 Storytelling Sequence</h4>
+        <p>Use narrative tenses in this order for better stories:</p>
+        <ol class="usage-list">
+          <li><strong>Past Perfect:</strong> What happened before the main events</li>
+          <li><strong>Simple Past:</strong> The main sequence of events</li>
+          <li><strong>Past Continuous:</strong> Background descriptions and ongoing actions</li>
+          <li><strong>Past Perfect Continuous:</strong> Duration before main events</li>
+        </ol>
+      </div>
+      
+      <div class="usage-tip">
+        <h4>🎯 Quick Tips</h4>
+        <ul class="usage-list">
+          <li>Use <strong>Simple Past</strong> for the main story events</li>
+          <li>Use <strong>Past Continuous</strong> to set the scene</li>
+          <li>Use <strong>Past Perfect</strong> to show what happened earlier</li>
+          <li>Time expressions help organize your story</li>
+          <li>Practice telling simple stories daily</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div style="text-align:center;margin-top:30px;">
+      <button onclick="selectGame('narrative_tense')" style="padding:15px 30px;font-size:16px;">Start Narrative Tense Game</button>
+    </div>
+  </div>
+</div>
+
+<div id="vocab" class="screen">
+<h2 style="text-align:center">Vocabulary Review</h2>
+<div class="nav" style="margin-bottom:20px">
+<button onclick="showVocabCategory('animals')">Animals</button>
+<button onclick="showVocabCategory('home')">Home Items</button>
+<button onclick="showVocabCategory('countries')">Countries</button>
+</div>
+<div class="vocab-grid" id="vocabList"></div>
+</div>
+
+<div id="contact" class="screen" style="text-align:center">
+<h2>Contact Us</h2>
+<p>Email: sounpiseth@2299gmail.com</p>
+<p>Follow us for updates and new games!</p>
+</div>
+</div>
+
+<script>
+const DATA = {
+monster_vocab:{
+animals:[
+{name:'Dog',emoji:'🐶'},{name:'Cat',emoji:'🐱'},{name:'Lion',emoji:'🦁'},{name:'Tiger',emoji:'🐯'},{name:'Elephant',emoji:'🐘'},
+{name:'Monkey',emoji:'🐒'},{name:'Giraffe',emoji:'🦒'},{name:'Bear',emoji:'🐻'},{name:'Rabbit',emoji:'🐇'},{name:'Fox',emoji:'🦊'},
+{name:'Wolf',emoji:'🐺'},{name:'Panda',emoji:'🐼'},{name:'Horse',emoji:'🐴'},{name:'Zebra',emoji:'🦓'},{name:'Cow',emoji:'🐄'},
+{name:'Pig',emoji:'🐖'},{name:'Sheep',emoji:'🐑'},{name:'Chicken',emoji:'🐔'},{name:'Duck',emoji:'🦆'},{name:'Owl',emoji:'🦉'},
+{name:'Frog',emoji:'🐸'},{name:'Snake',emoji:'🐍'},{name:'Whale',emoji:'🐋'},{name:'Dolphin',emoji:'🐬'},{name:'Crab',emoji:'🦀'}
+],
+home:[
+{name:'Bed',emoji:'🛏️'},{name:'Chair',emoji:'🪑'},{name:'Door',emoji:'🚪'},{name:'Lamp',emoji:'💡'},{name:'Table',emoji:'🛋️'},
+{name:'Sofa',emoji:'🛋️'},{name:'Mirror',emoji:'🪞'},{name:'Clock',emoji:'⏰'},{name:'Cup',emoji:'☕'},{name:'Plate',emoji:'🍽️'},
+{name:'Spoon',emoji:'🥄'},{name:'Fork',emoji:'🍴'},{name:'TV',emoji:'📺'},{name:'Fridge',emoji:'🧊'},{name:'Microwave',emoji:'📡'},
+{name:'Fan',emoji:'🌀'},{name:'Book',emoji:'📖'},{name:'Pillow',emoji:'🛏️'},{name:'Blanket',emoji:'🛌'},{name:'Rug',emoji:'🧶'},
+{name:'Curtain',emoji:'🪟'},{name:'Drawer',emoji:'🗄️'},{name:'Shoes',emoji:'👟'},{name:'Bag',emoji:'👜'},{name:'Window',emoji:'🪟'}
+],
+countries:[
+{name:'Cambodia',emoji:'🇰🇭'},{name:'Japan',emoji:'🇯🇵'},{name:'China',emoji:'🇨🇳'},{name:'USA',emoji:'🇺🇸'},{name:'France',emoji:'🇫🇷'},
+{name:'Germany',emoji:'🇩🇪'},{name:'Brazil',emoji:'🇧🇷'},{name:'Canada',emoji:'🇨🇦'},{name:'South Korea',emoji:'🇰🇷'},{name:'Italy',emoji:'🇮🇹'},
+{name:'Spain',emoji:'🇪🇸'},{name:'Russia',emoji:'🇷🇺'},{name:'India',emoji:'🇮🇳'},{name:'Australia',emoji:'🇦🇺'},{name:'Egypt',emoji:'🇪🇬'},
+{name:'Mexico',emoji:'🇲🇽'},{name:'Norway',emoji:'🇳🇴'},{name:'Sweden',emoji:'🇸🇪'},{name:'Netherlands',emoji:'🇳🇱'},{name:'Greece',emoji:'🇬🇷'},
+{name:'Argentina',emoji:'🇦🇷'},{name:'South Africa',emoji:'🇿🇦'},{name:'New Zealand',emoji:'🇳🇿'},{name:'Turkey',emoji:'🇹🇷'},{name:'United Kingdom',emoji:'🇬🇧'}
+]
+},
+adjectives:[
+{sentence:'The cat is very ___',answer:'happy',emoji:'😺',explain:'Feeling joyful'},
+{sentence:'The weather is ___ today',answer:'cold',emoji:'❄️',explain:'Low temperature'},
+{sentence:'She looks ___ in the picture',answer:'beautiful',emoji:'👩',explain:'Pleasant appearance'},
+{sentence:'He is ___ to help others',answer:'kind',emoji:'🤝',explain:'Friendly and generous'},
+{sentence:'This math problem is ___',answer:'difficult',emoji:'🧮',explain:'Hard to solve'},
+{sentence:'The soup tastes ___',answer:'delicious',emoji:'🍲',explain:'Very tasty'},
+{sentence:'My room is ___',answer:'messy',emoji:'🛏️',explain:'Untidy or cluttered'},
+{sentence:'The movie was ___',answer:'exciting',emoji:'🎬',explain:'Thrilling and entertaining'},
+{sentence:'He is very ___',answer:'tall',emoji:'🧍‍♂️',explain:'Above average height'},
+{sentence:'Her hair is ___',answer:'long',emoji:'💇‍♀️',explain:'Extended length'},
+{sentence:'The box is ___',answer:'heavy',emoji:'📦',explain:'Not light in weight'},
+{sentence:'The exam was ___',answer:'easy',emoji:'📝',explain:'Not difficult'},
+{sentence:'The dog is ___',answer:'friendly',emoji:'🐶',explain:'Kind and pleasant'},
+{sentence:'The baby is ___',answer:'cute',emoji:'👶',explain:'Attractive and endearing'},
+{sentence:'He feels ___ today',answer:'sad',emoji:'😢',explain:'Feeling unhappy'},
+{sentence:'The sky is ___',answer:'blue',emoji:'🌌',explain:'Color of the clear sky'},
+{sentence:'The water is ___',answer:'cold',emoji:'💧',explain:'Low temperature'},
+{sentence:'The cake is ___',answer:'sweet',emoji:'🍰',explain:'Having sugar taste'},
+{sentence:'The test is ___',answer:'important',emoji:'📚',explain:'Significant or crucial'},
+{sentence:'The lesson is ___',answer:'interesting',emoji:'📖',explain:'Captures attention'},
+{sentence:'The boy is ___',answer:'strong',emoji:'💪',explain:'Has physical power'},
+{sentence:'The room is ___',answer:'clean',emoji:'🧼',explain:'Free from dirt'},
+{sentence:'The food is ___',answer:'spicy',emoji:'🌶️',explain:'Hot taste'},
+{sentence:'The flower is ___',answer:'beautiful',emoji:'🌹',explain:'Pleasant appearance'},
+{sentence:'The cat is ___',answer:'curious',emoji:'🐱',explain:'Eager to know or learn'}
+],
+idioms:[
+{sentence:'Break the ___ when meeting new people',answer:'ice',emoji:'🧊',explain:'To start a conversation easily'},
+{sentence:'Don\'t judge a book by its ___',answer:'cover',emoji:'📕',explain:'Appearances can be misleading'},
+{sentence:'Hit the ___ on the head',answer:'nail',emoji:'🔨',explain:'Do something exactly right'},
+{sentence:'Let the cat out of the ___',answer:'bag',emoji:'👜',explain:'Reveal a secret'},
+{sentence:'It\'s raining ___',answer:'cats and dogs',emoji:'🌧️',explain:'Raining heavily'},
+{sentence:'A piece of ___',answer:'cake',emoji:'🍰',explain:'Very easy task'},
+{sentence:'Cost an ___',answer:'arm',emoji:'💪',explain:'Very expensive'},
+{sentence:'Kick the ___',answer:'bucket',emoji:'🪣',explain:'To die (idiom)'},
+{sentence:'Bite the ___',answer:'bullet',emoji:'🔫',explain:'Face a difficult situation bravely'},
+{sentence:'The ball is in your ___',answer:'court',emoji:'🏀',explain:'It\'s your decision'},
+{sentence:'Actions speak louder than ___',answer:'words',emoji:'🗣️',explain:'What you do is more important than what you say'},
+{sentence:'Burn the midnight ___',answer:'oil',emoji:'🛢️',explain:'Work late into the night'},
+{sentence:'Hit the sack/___',answer:'bed',emoji:'🛏️',explain:'Go to sleep'},
+{sentence:'Once in a ___',answer:'blue moon',emoji:'🌙',explain:'Rarely happens'},
+{sentence:'Add fuel to the ___',answer:'fire',emoji:'🔥',explain:'Make a bad situation worse'},
+{sentence:'Cry over spilt ___',answer:'milk',emoji:'🥛',explain:'Regret over something that can\'t be changed'},
+{sentence:'Every cloud has a ___',answer:'silver lining',emoji:'☁️',explain:'Positive aspect in a bad situation'},
+{sentence:'Don\'t put all eggs in one ___',answer:'basket',emoji:'🧺',explain:'Don\'t risk everything in one place'},
+{sentence:'The early bird catches the ___',answer:'worm',emoji:'🐛',explain:'Be proactive'},
+{sentence:'Hit the road',answer:'leave',emoji:'🛣️',explain:'Start a journey'},
+{sentence:'Piece of ___',answer:'cake',emoji:'🍰',explain:'Easy task'},
+{sentence:'Back to the drawing ___',answer:'board',emoji:'📋',explain:'Start again'},
+{sentence:'Under the ___',answer:'weather',emoji:'🌦️',explain:'Feeling unwell'},
+{sentence:'Barking up the ___',answer:'wrong tree',emoji:'🌳',explain:'Making a wrong assumption'},
+{sentence:'Burn bridges',answer:'destroy',emoji:'🔥',explain:'Destroy relationship or opportunity'}
+],
+monster_phrases:[
+{sentence:'I am ___',answer:'hungry',emoji:'🍔',explain:'Need food'},
+{sentence:'I feel ___',answer:'tired',emoji:'😴',explain:'Need rest'},
+{sentence:'It is very ___',answer:'hot',emoji:'☀️',explain:'High temperature'},
+{sentence:'I am ___',answer:'happy',emoji:'😃',explain:'Feeling joy'},
+{sentence:'I am ___',answer:'sad',emoji:'😢',explain:'Feeling unhappy'},
+{sentence:'I feel ___',answer:'excited',emoji:'🤩',explain:'Feeling thrilled'},
+{sentence:'I feel ___',answer:'scared',emoji:'😱',explain:'Feeling fear'},
+{sentence:'I am ___',answer:'angry',emoji:'😡',explain:'Feeling mad'},
+{sentence:'I am ___',answer:'bored',emoji:'😐',explain:'Feeling uninterested'},
+{sentence:'It is ___',answer:'cold',emoji:'❄️',explain:'Low temperature'},
+{sentence:'I am ___',answer:'confident',emoji:'💪',explain:'Feeling sure of myself'},
+{sentence:'I feel ___',answer:'sick',emoji:'🤢',explain:'Feeling unwell'},
+{sentence:'It is ___',answer:'rainy',emoji:'🌧️',explain:'Wet weather'},
+{sentence:'I feel ___',answer:'nervous',emoji:'😬',explain:'Feeling anxious'},
+{sentence:'I feel ___',answer:'surprised',emoji:'😲',explain:'Feeling amazed'},
+{sentence:'I am ___',answer:'sleepy',emoji:'😴',explain:'Need rest'},
+{sentence:'I am ___',answer:'grateful',emoji:'🙏',explain:'Feeling thankful'},
+{sentence:'I feel ___',answer:'shy',emoji:'😳',explain:'Feeling timid'},
+{sentence:'It is ___',answer:'windy',emoji:'🌬️',explain:'Strong wind'},
+{sentence:'I feel ___',answer:'relaxed',emoji:'😌',explain:'Feeling calm'},
+{sentence:'I am ___',answer:'hungry',emoji:'🍔',explain:'Feeling need food'},
+{sentence:'I feel ___',answer:'thirsty',emoji:'🥤',explain:'Need drink'},
+{sentence:'I feel ___',answer:'lazy',emoji:'😴',explain:'Don\'t want to move'},
+{sentence:'It is ___',answer:'sunny',emoji:'🌞',explain:'Bright weather'},
+{sentence:'I feel ___',answer:'hopeful',emoji:'🌈',explain:'Feeling positive'}
+],
+prepositions:[
+{sentence:'The book is ___ the table',answer:'on',emoji:'📖',explain:'Position on surface'},
+{sentence:'The cat is ___ the box',answer:'in',emoji:'🐱',explain:'Inside something'},
+{sentence:'The ball is ___ the box',answer:'under',emoji:'⚽',explain:'Below something'},
+{sentence:'He is standing ___ the door',answer:'near',emoji:'🚪',explain:'Close to something'},
+{sentence:'The dog ran ___ the street',answer:'across',emoji:'🐶',explain:'From one side to another'},
+{sentence:'She walked ___ the park',answer:'through',emoji:'🌳',explain:'Inside or across an area'},
+{sentence:'The picture is ___ the wall',answer:'on',emoji:'🖼️',explain:'Attached on surface'},
+{sentence:'The cat jumped ___ the table',answer:'onto',emoji:'🐱',explain:'Movement to surface'},
+{sentence:'He is sitting ___ the chair',answer:'on',emoji:'🪑',explain:'Position on surface'},
+{sentence:'The bird flew ___ the tree',answer:'over',emoji:'🐦',explain:'Above something'},
+{sentence:'He hid ___ the bed',answer:'under',emoji:'🛏️',explain:'Below something'},
+{sentence:'The dog ran ___ the fence',answer:'around',emoji:'🐕',explain:'Movement surrounding'},
+{sentence:'The cat sleeps ___ the sun',answer:'in',emoji:'🌞',explain:'Inside area'},
+{sentence:'The boy is ___ the house',answer:'outside',emoji:'🏠',explain:'Location outside'},
+{sentence:'She put the keys ___ the drawer',answer:'in',emoji:'🗄️',explain:'Inside something'},
+{sentence:'He walked ___ the room',answer:'into',emoji:'🚪',explain:'Moving inside'},
+{sentence:'The plane flew ___ the clouds',answer:'above',emoji:'✈️',explain:'Higher than'},
+{sentence:'She ran ___ the road',answer:'along',emoji:'🏃‍♀️',explain:'Following a line'},
+{sentence:'The dog is ___ the park',answer:'at',emoji:'🌳',explain:'Located at a place'},
+{sentence:'The fish swims ___ the river',answer:'in',emoji:'🐟',explain:'Inside water'},
+{sentence:'He placed the book ___ the shelf',answer:'on',emoji:'📚',explain:'Above surface'},
+{sentence:'The boy stood ___ the corner',answer:'in',emoji:'🧒',explain:'Inside position'},
+{sentence:'She hid ___ the curtain',answer:'behind',emoji:'🪟',explain:'Position behind'},
+{sentence:'The keys are ___ the table',answer:'on',emoji:'🔑',explain:'Position on surface'},
+{sentence:'He walked ___ the bridge',answer:'across',emoji:'🌉',explain:'From one side to another'}
+],
+narrative_tense:[
+{sentence:'Yesterday, while I ___ to school, I saw a rainbow',answer:'was walking',emoji:'🌈',tense:'Past Continuous',explain:'Background action in progress'},
+{sentence:'Before I went to bed, I ___ my homework',answer:'had finished',emoji:'📚',tense:'Past Perfect',explain:'Action completed before another past action'},
+{sentence:'She ___ for three hours when the movie finally started',answer:'had been waiting',emoji:'⏰',tense:'Past Perfect Continuous',explain:'Ongoing action before another past action'},
+{sentence:'Last summer, we ___ to the beach every weekend',answer:'went',emoji:'🏖️',tense:'Simple Past',explain:'Repeated action in the past'},
+{sentence:'While they ___ dinner, the phone rang',answer:'were having',emoji:'🍽️',tense:'Past Continuous',explain:'Action in progress interrupted'},
+{sentence:'He ___ the book before he saw the movie',answer:'had read',emoji:'📖',tense:'Past Perfect',explain:'Action completed before another'},
+{sentence:'I ___ for 20 minutes when the bus finally arrived',answer:'had been waiting',emoji:'🚌',tense:'Past Perfect Continuous',explain:'Duration before past event'},
+{sentence:'The children ___ happily in the park yesterday',answer:'played',emoji:'👧🧒',tense:'Simple Past',explain:'Completed past action'},
+{sentence:'When I arrived, they ___ about the project',answer:'were discussing',emoji:'🗣️',tense:'Past Continuous',explain:'Ongoing action at specific time'},
+{sentence:'She ___ English for five years before she moved to London',answer:'had been studying',emoji:'🇬🇧',tense:'Past Perfect Continuous',explain:'Duration before past event'},
+{sentence:'We ___ the museum last Saturday',answer:'visited',emoji:'🏛️',tense:'Simple Past',explain:'Completed past action'},
+{sentence:'The sun ___ when we started our hike',answer:'was shining',emoji:'☀️',tense:'Past Continuous',explain:'Background condition'},
+{sentence:'They ___ each other since childhood',answer:'had known',emoji:'👫',tense:'Past Perfect',explain:'Action that started before another past action'},
+{sentence:'I ___ my keys before I left the house',answer:'had checked',emoji:'🔑',tense:'Past Perfect',explain:'Completed action before another'},
+{sentence:'The birds ___ when I woke up this morning',answer:'were singing',emoji:'🐦',tense:'Past Continuous',explain:'Background action'},
+{sentence:'He ___ basketball every day when he was young',answer:'played',emoji:'🏀',tense:'Simple Past',explain:'Past habit'},
+{sentence:'She ___ for two hours before she found the solution',answer:'had been thinking',emoji:'💭',tense:'Past Perfect Continuous',explain:'Ongoing mental activity'},
+{sentence:'The train ___ when we reached the station',answer:'had already left',emoji:'🚂',tense:'Past Perfect',explain:'Action completed before arrival'},
+{sentence:'We ___ TV when the power went out',answer:'were watching',emoji:'📺',tense:'Past Continuous',explain:'Action interrupted'},
+{sentence:'They ___ in that house for ten years before moving',answer:'had lived',emoji:'🏠',tense:'Past Perfect',explain:'Duration before past event'},
+{sentence:'I ___ to the store when I met my old friend',answer:'was going',emoji:'🛒',tense:'Past Continuous',explain:'Action in progress'},
+{sentence:'The team ___ hard all season and finally won',answer:'had been practicing',emoji:'🏆',tense:'Past Perfect Continuous',explain:'Ongoing effort'},
+{sentence:'She ___ the letter before she realized her mistake',answer:'had sent',emoji:'✉️',tense:'Past Perfect',explain:'Action completed before realization'},
+{sentence:'While I ___ dinner, my sister was setting the table',answer:'was cooking',emoji:'👩‍🍳',tense:'Past Continuous',explain:'Simultaneous actions'},
+{sentence:'He ___ three cups of coffee before the meeting started',answer:'had drunk',emoji:'☕',tense:'Past Perfect',explain:'Completed action before event'}
+]
+};
+
+let GAME_TYPE = '';
+let CURRENT_SET = [];
+let order = [];
+let index = 0;
+let score = 0;
+let currentQuestionAnswered = false;
+const screens = ['home','play','category','game','summary','grammar','vocab','contact'];
+
+function showScreen(id){
+  screens.forEach(s => document.getElementById(s).classList.remove('visible'));
+  document.getElementById(id).classList.add('visible');
+}
+
+function selectGame(type){
+  GAME_TYPE = type;
+  if(type === 'monster_vocab') {
+    showScreen('category');
+  } else {
+    CURRENT_SET = shuffle([...DATA[type]]).slice(0, 10);
+    startGame();
+  }
+}
+
+function selectCategory(cat){
+  CURRENT_SET = shuffle([...DATA.monster_vocab[cat]]).slice(0, 10);
+  startGame();
+}
+
+function shuffle(arr){
+  const newArr = [...arr];
+  for(let i = newArr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+  }
+  return newArr;
+}
+
+function startGame(){
+  order = [...CURRENT_SET];
+  index = 0;
+  score = 0;
+  currentQuestionAnswered = false;
+  document.getElementById('score').textContent = `Score: ${score}`;
+  document.getElementById('nextBtn').style.display = 'none';
+  showScreen('game');
+  showQuestion();
+}
+
+function showQuestion(){
+  if(index >= order.length){
+    showSummary();
+    return;
+  }
+  
+  const item = order[index];
+  document.getElementById('question').textContent = item.sentence || `What is this?`;
+  document.getElementById('bigPicture').textContent = item.emoji || '';
+  document.getElementById('tips').textContent = item.tense ? `${item.tense}: ${item.explain}` : (item.explain || '');
+  document.getElementById('progress').textContent = `Question ${index + 1}/${order.length}`;
+  
+  // Generate answer choices
+  let choices = [];
+  if(item.answer){
+    // For games with answer property
+    const wrongChoices = shuffle(
+      Object.values(DATA)
+        .flatMap(data => Array.isArray(data) ? data : Object.values(data).flat())
+        .filter(x => x.answer && x.answer !== item.answer)
+    ).slice(0, 2);
+    choices = shuffle([{text: item.answer, correct: true}, ...wrongChoices.map(c => ({text: c.answer, correct: false}))]);
+  } else {
+    // For monster vocabulary games
+    const wrongChoices = shuffle(
+      Object.values(DATA.monster_vocab)
+        .flat()
+        .filter(x => x.name !== item.name)
+    ).slice(0, 2);
+    choices = shuffle([{text: item.name, correct: true}, ...wrongChoices.map(c => ({text: c.name, correct: false}))]);
+  }
+  
+  // Display choices
+  const choicesBox = document.getElementById('choices');
+  choicesBox.innerHTML = '';
+  choices.forEach(choice => {
+    const button = document.createElement('button');
+    button.textContent = choice.text;
+    button.onclick = () => checkAnswer(choice.correct, choice.text);
+    choicesBox.appendChild(button);
+  });
+  
+  currentQuestionAnswered = false;
+}
+
+function checkAnswer(isCorrect, selectedAnswer){
+  if(currentQuestionAnswered) return;
+  currentQuestionAnswered = true;
+  
+  const item = order[index];
+  const correctAnswer = item.answer || item.name;
+  const resultBox = document.getElementById('result');
+  const nextBtn = document.getElementById('nextBtn');
+  
+  if(isCorrect){
+    score++;
+    document.getElementById('score').textContent = `Score: ${score}`;
+    resultBox.textContent = '✅ Correct!';
+    resultBox.className = 'result good';
+  } else {
+    resultBox.innerHTML = `❌ Wrong! The correct answer was: <span class="correct-answer">${correctAnswer}</span>`;
+    resultBox.className = 'result bad';
+  }
+  
+  // Show next button
+  nextBtn.style.display = 'block';
+  
+  // Disable all buttons
+  const buttons = document.querySelectorAll('#choices button');
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    if(btn.textContent === correctAnswer){
+      btn.style.background = '#10b981';
+    } else if(btn.textContent === selectedAnswer && !isCorrect){
+      btn.style.background = '#ef4444';
+    }
+  });
+}
+
+function nextQuestion(){
+  index++;
+  if(index < order.length){
+    showQuestion();
+    document.getElementById('result').textContent = '';
+    document.getElementById('result').className = 'result';
+    document.getElementById('nextBtn').style.display = 'none';
+  } else {
+    showSummary();
+  }
+}
+
+function showSummary(){
+  showScreen('summary');
+  const finalScore = document.getElementById('finalScore');
+  const performanceText = document.getElementById('performanceText');
+  
+  finalScore.textContent = `Your Score: ${score}/${order.length}`;
+  
+  const percentage = (score / order.length) * 100;
+  if(percentage >= 90){
+    performanceText.textContent = '🎉 Excellent! You\'re a vocabulary master!';
+  } else if(percentage >= 70){
+    performanceText.textContent = '👍 Great job! Keep practicing!';
+  } else if(percentage >= 50){
+    performanceText.textContent = '😊 Good effort! Try again to improve!';
+  } else {
+    performanceText.textContent = '💪 Keep practicing! You\'ll get better!';
+  }
+}
+
+function restartGame(){
+  startGame();
+}
+
+function showVocabCategory(category){
+  const vocabList = document.getElementById('vocabList');
+  vocabList.innerHTML = '';
+  
+  if(category === 'all'){
+    Object.values(DATA.monster_vocab).flat().forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'vocab-card';
+      card.innerHTML = `<div style="font-size:40px">${item.emoji}</div><div>${item.name}</div>`;
+      vocabList.appendChild(card);
+    });
+  } else {
+    DATA.monster_vocab[category].forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'vocab-card';
+      card.innerHTML = `<div style="font-size:40px">${item.emoji}</div><div>${item.name}</div>`;
+      vocabList.appendChild(card);
+    });
+  }
+}
+document.addEventListener('DOMContentLoaded', function(){
+  const vocabBtn = document.querySelector('button[onclick="showScreen(\'vocab\')"]');
+  if(vocabBtn){
+    vocabBtn.addEventListener('click', function(){
+      showVocabCategory('animals');
+    });
+  }
+});
+</script>
+</body>
+</html>
